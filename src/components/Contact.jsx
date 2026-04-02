@@ -1,12 +1,16 @@
 import { useRef, useState } from "react";
 import emailjs from "emailjs-com";
+import { Loader2 } from "lucide-react";
 
 export default function Contact() {
   const formRef = useRef();
   const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const sendEmail = (e) => {
     e.preventDefault();
+    setLoading(true);
+    setStatus("");
 
     emailjs
       .sendForm(
@@ -17,13 +21,16 @@ export default function Contact() {
       )
       .then(
         () => {
-          setStatus("✅ Message sent successfully!");
+          setStatus("success");
           formRef.current.reset();
         },
         () => {
-          setStatus("❌ Something went wrong. Try again.");
+          setStatus("error");
         }
-      );
+      )
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   return (
@@ -31,9 +38,9 @@ export default function Contact() {
       <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
         {/* LEFT SIDE - INFO */}
         <div>
-          <h2 className="text-4xl font-bold mb-4">Let’s Connect</h2>
+          <h2 className="text-4xl font-bold mb-4">Let's Connect</h2>
           <p className="text-gray-400 mb-6">
-            I’m open to full-time roles, internships, and AI collaborations.
+            I'm open to full-time roles, internships, and AI collaborations.
             Feel free to reach out — I usually respond within 24 hours.
           </p>
 
@@ -56,6 +63,7 @@ export default function Contact() {
             <a
               href="https://github.com/AkashKumar2000"
               target="_blank"
+              rel="noopener noreferrer"
               className="underline text-blue-400"
             >
               GitHub
@@ -63,6 +71,7 @@ export default function Contact() {
             <a
               href="https://www.linkedin.com/in/akash-bargoti/"
               target="_blank"
+              rel="noopener noreferrer"
               className="underline text-blue-400"
             >
               LinkedIn
@@ -83,7 +92,7 @@ export default function Contact() {
             name="name"
             placeholder="Your Name"
             required
-            className="w-full p-3 rounded bg-gray-800 border border-gray-700"
+            className="w-full p-3 rounded bg-gray-800 border border-gray-700 focus:outline-none focus:border-blue-500 transition-colors"
           />
 
           <input
@@ -91,21 +100,21 @@ export default function Contact() {
             name="email"
             placeholder="Your Email"
             required
-            className="w-full p-3 rounded bg-gray-800 border border-gray-700"
+            className="w-full p-3 rounded bg-gray-800 border border-gray-700 focus:outline-none focus:border-blue-500 transition-colors"
           />
 
           <input
             type="text"
             name="phone"
             placeholder="Phone Number"
-            className="w-full p-3 rounded bg-gray-800 border border-gray-700"
+            className="w-full p-3 rounded bg-gray-800 border border-gray-700 focus:outline-none focus:border-blue-500 transition-colors"
           />
 
           <input
             type="text"
             name="company"
             placeholder="Company / Organization"
-            className="w-full p-3 rounded bg-gray-800 border border-gray-700"
+            className="w-full p-3 rounded bg-gray-800 border border-gray-700 focus:outline-none focus:border-blue-500 transition-colors"
           />
 
           <textarea
@@ -113,18 +122,33 @@ export default function Contact() {
             rows="4"
             placeholder="Your Message"
             required
-            className="w-full p-3 rounded bg-gray-800 border border-gray-700"
+            className="w-full p-3 rounded bg-gray-800 border border-gray-700 focus:outline-none focus:border-blue-500 transition-colors"
           />
 
           <button
             type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 py-3 rounded font-semibold transition"
+            disabled={loading}
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed py-3 rounded font-semibold transition flex items-center justify-center gap-2"
           >
-            Send Message
+            {loading ? (
+              <>
+                <Loader2 size={18} className="animate-spin" />
+                Sending…
+              </>
+            ) : (
+              "Send Message"
+            )}
           </button>
 
-          {status && (
-            <p className="text-sm text-green-400 text-center mt-2">{status}</p>
+          {status === "success" && (
+            <p className="text-sm text-green-400 text-center mt-2">
+              ✅ Message sent successfully!
+            </p>
+          )}
+          {status === "error" && (
+            <p className="text-sm text-red-400 text-center mt-2">
+              ❌ Something went wrong. Try again.
+            </p>
           )}
         </form>
       </div>

@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import fm from "front-matter";
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 
-/* Load all markdown files */
 const blogFiles = import.meta.glob("/src/content/blog/*.md", {
   query: "?raw",
   import: "default",
@@ -15,17 +15,11 @@ export default function Blog() {
   useEffect(() => {
     try {
       const allPosts = Object.entries(blogFiles).map(([path, content]) => {
-        const parsed = fm(content); // parse frontmatter
+        const parsed = fm(content);
         const slug = path.split("/").pop().replace(".md", "");
-
-        return {
-          ...parsed.attributes, // frontmatter values
-          slug,
-        };
+        return { ...parsed.attributes, slug };
       });
-
       setPosts(allPosts);
-      console.log("Loaded Blogs:", allPosts);
     } catch (err) {
       console.error("BLOG LOAD ERROR:", err);
     }
@@ -45,23 +39,39 @@ export default function Blog() {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-        {posts.map((post) => (
-          <Link key={post.slug} to={`/blog/${post.slug}`} className="group">
-            <div className="overflow-hidden rounded-lg mb-4">
-              <img
-                src={post.image}
-                alt={post.title}
-                className="w-full aspect-[16/9] object-contain bg-gray-100 dark:bg-gray-800 p-4 rounded-lg"
-              />
-            </div>
+        {posts.map((post, i) => (
+          <motion.div
+            key={post.slug}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.08, duration: 0.4 }}
+          >
+            <Link to={`/blog/${post.slug}`} className="group block">
+              <div className="overflow-hidden rounded-lg mb-4">
+                <img
+                  src={post.image}
+                  alt={post.title}
+                  className="w-full aspect-[16/9] object-contain bg-gray-100 dark:bg-gray-800 p-4 rounded-lg
+                             transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
 
-            <div className="text-sm text-gray-500 mb-2">
-              {post.date} · {post.category}
-            </div>
+              <div className="text-sm text-gray-500 mb-2">
+                {post.date} · {post.category}
+              </div>
 
-            <h2 className="text-xl font-semibold mb-2">{post.title}</h2>
-            <p className="text-gray-600 text-sm">{post.summary}</p>
-          </Link>
+              <h2 className="text-xl font-semibold mb-2 group-hover:text-blue-500 transition-colors duration-200">
+                {post.title}
+              </h2>
+              <p className="text-gray-600 dark:text-gray-400 text-sm">
+                {post.summary}
+              </p>
+
+              <span className="inline-block mt-3 text-sm text-blue-500 font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                Read more →
+              </span>
+            </Link>
+          </motion.div>
         ))}
       </div>
     </section>
